@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}AI Resume Builder — SkillBridge AI{% endblock %}
+{% block page_title %}AI Resume Builder{% endblock %}
+{% block page_subtitle %}Build an ATS-friendly resume with live preview and instant PDF download{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="align-items:start;">
+  <!-- Left: Form -->
+  <div class="glass-card" style="padding:24px;">
+    <form id="resumeForm">
+      <h3 style="font-size:1.05rem;margin-bottom:14px;">Personal Details</h3>
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input class="form-control r-input" id="r_name" value="{{ resume.full_name }}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-control r-input" id="r_email" value="{{ resume.email }}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-control r-input" id="r_phone" value="{{ resume.phone }}" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-control r-input" id="r_location" value="{{ resume.location }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">LinkedIn</label>
+          <input class="form-control r-input" id="r_linkedin" value="{{ resume.linkedin }}" placeholder="linkedin.com/in/username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">GitHub</label>
+          <input class="form-control r-input" id="r_github" value="{{ resume.github }}" placeholder="github.com/username" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Professional Summary</label>
+        <textarea class="form-control r-input" id="r_summary" rows="3" placeholder="2-3 sentences highlighting your degree, skills, and goals...">{{ resume.summary }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Technical Skills (comma separated)</label>
+        <input class="form-control r-input" id="r_skills" value="{{ resume.skills_text }}" />
+      </div>
+
+      <h3 style="font-size:1rem;margin:16px 0 8px;">Education (JSON or Simple Fields)</h3>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group">
+          <label class="form-label">University / Institution</label>
+          <input class="form-control r-input" id="r_edu_inst" value="{{ resume.education[0].institution if resume.education else '' }}" placeholder="National Institute of Technology" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Degree</label>
+          <input class="form-control r-input" id="r_edu_deg" value="{{ resume.education[0].degree if resume.education else '' }}" placeholder="B.Tech in Computer Science" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Years</label>
+          <input class="form-control r-input" id="r_edu_year" value="{{ resume.education[0].year if resume.education else '2023 - 2027' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">GPA / CGPA</label>
+          <input class="form-control r-input" id="r_edu_gpa" value="{{ resume.education[0].gpa if resume.education else '' }}" placeholder="8.8 / 10.0" />
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem;margin:16px 0 8px;">Key Project</h3>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Project Name</label>
+          <input class="form-control r-input" id="r_proj_name" value="{{ resume.projects[0].name if resume.projects else '' }}" placeholder="SkillBridge AI Assistant" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Technologies Used</label>
+          <input class="form-control r-input" id="r_proj_tech" value="{{ resume.projects[0].tech if resume.projects else '' }}" placeholder="Python, Flask, SQLite, Gemini API" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project Highlights / Impact</label>
+        <textarea class="form-control r-input" id="r_proj_hl" rows="2">{{ resume.projects[0].highlights if resume.projects else '' }}</textarea>
+      </div>
+
+      <h3 style="font-size:1rem;margin:16px 0 8px;">Experience / Internship</h3>
+      <div class="grid-3" style="gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <input class="form-control r-input" id="r_exp_role" value="{{ resume.experience[0].role if resume.experience else '' }}" placeholder="SWE Intern" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company</label>
+          <input class="form-control r-input" id="r_exp_comp" value="{{ resume.experience[0].company if resume.experience else '' }}" placeholder="TechCorp" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration</label>
+          <input class="form-control r-input" id="r_exp_dur" value="{{ resume.experience[0].duration if resume.experience else '' }}" placeholder="May 2025 - Jul 2025" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Experience Highlights</label>
+        <textarea class="form-control r-input" id="r_exp_hl" rows="2">{{ resume.experience[0].highlights if resume.experience else '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Certifications &amp; Achievements</label>
+        <input class="form-control r-input" id="r_certs" value="{{ resume.certifications_text }}" placeholder="AWS Cloud Practitioner • Hackathon Winner" />
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button type="submit" id="saveResumeBtn" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save Resume
+        </button>
+        <button type="button" id="downloadPdfBtn" class="btn btn-outline" onclick="downloadResumePdf()">
+          <i class="fa-solid fa-file-arrow-down"></i> Download PDF
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right: Live Preview -->
+  <div class="resume-paper" id="resumePreview"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function collectResumeData() {
+  const eduInst = document.getElementById('r_edu_inst').value.trim();
+  const projName = document.getElementById('r_proj_name').value.trim();
+  const expRole = document.getElementById('r_exp_role').value.trim();
+
+  return {
+    full_name: document.getElementById('r_name').value.trim(),
+    email: document.getElementById('r_email').value.trim(),
+    phone: document.getElementById('r_phone').value.trim(),
+    location: document.getElementById('r_location').value.trim(),
+    linkedin: document.getElementById('r_linkedin').value.trim(),
+    github: document.getElementById('r_github').value.trim(),
+    summary: document.getElementById('r_summary').value.trim(),
+    skills_text: document.getElementById('r_skills').value.trim(),
+    education: eduInst ? [{
+      institution: eduInst,
+      degree: document.getElementById('r_edu_deg').value.trim(),
+      year: document.getElementById('r_edu_year').value.trim(),
+      gpa: document.getElementById('r_edu_gpa').value.trim()
+    }] : [],
+    projects: projName ? [{
+      name: projName,
+      tech: document.getElementById('r_proj_tech').value.trim(),
+      highlights: document.getElementById('r_proj_hl').value.trim()
+    }] : [],
+    experience: expRole ? [{
+      role: expRole,
+      company: document.getElementById('r_exp_comp').value.trim(),
+      duration: document.getElementById('r_exp_dur').value.trim(),
+      highlights: document.getElementById('r_exp_hl').value.trim()
+    }] : [],
+    certifications_text: document.getElementById('r_certs').value.trim()
+  };
+}
+
+function renderPreview() {
+  const d = collectResumeData();
+  const contact = [d.email, d.phone, d.location, d.linkedin, d.github].filter(Boolean).join('  |  ');
+  document.getElementById('resumePreview').innerHTML = `
+    <h2>${escapeHtml(d.full_name || 'Your Name')}</h2>
+    <div style="color:#475569;font-size:0.82rem;margin-bottom:10px;">${escapeHtml(contact)}</div>
+    ${d.summary ? `<h4>Professional Summary</h4><p>${escapeHtml(d.summary)}</p>` : ''}
+    ${d.skills_text ? `<h4>Technical Skills</h4><p>${escapeHtml(d.skills_text)}</p>` : ''}
+    ${d.education.length ? `<h4>Education</h4>${d.education.map(e => `
+      <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${escapeHtml(e.institution)}</span><span>${escapeHtml(e.year)}</span></div>
+      <div style="color:#334155;">${escapeHtml(e.degree)}${e.gpa ? ' • GPA: ' + escapeHtml(e.gpa) : ''}</div>
+    `).join('')}` : ''}
+    ${d.projects.length ? `<h4>Key Projects</h4>${d.projects.map(p => `
+      <div style="font-weight:700;">${escapeHtml(p.name)} <span style="font-weight:400;color:#475569;">(${escapeHtml(p.tech)})</span></div>
+      <p style="color:#334155;">&bull; ${escapeHtml(p.highlights)}</p>
+    `).join('')}` : ''}
+    ${d.experience.length ? `<h4>Experience</h4>${d.experience.map(x => `
+      <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${escapeHtml(x.role)} — ${escapeHtml(x.company)}</span><span>${escapeHtml(x.duration)}</span></div>
+      <p style="color:#334155;">&bull; ${escapeHtml(x.highlights)}</p>
+    `).join('')}` : ''}
+    ${d.certifications_text ? `<h4>Certifications & Achievements</h4><p>${escapeHtml(d.certifications_text)}</p>` : ''}
+  `;
+}
+
+document.querySelectorAll('.r-input').forEach(el => el.addEventListener('input', renderPreview));
+renderPreview();
+
+document.getElementById('resumeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('saveResumeBtn');
+  btn.disabled = true;
+  try {
+    const res = await apiFetch('/api/resume/save', collectResumeData());
+    const topBadge = document.getElementById('topbarReadiness');
+    if (topBadge && res.readiness_score) topBadge.textContent = `${res.readiness_score}%`;
+    showToast('Resume saved to database!', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function downloadResumePdf() {
+  const btn = document.getElementById('downloadPdfBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating PDF...';
+  try {
+    const data = collectResumeData();
+    const response = await fetch('/api/resume/pdf', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const contentType = response.headers.get('Content-Type') || '';
+    if (!response.ok) {
+      let errMsg = 'Failed to generate PDF resume.';
+      if (contentType.includes('application/json')) {
+        const errData = await response.json().catch(() => ({}));
+        if (errData.error) errMsg = errData.error;
+      }
+      throw new Error(errMsg);
+    }
+
+    if (!contentType.includes('application/pdf')) {
+      throw new Error('Server did not return a valid PDF file. Please refresh and try again.');
+    }
+
+    const blob = new Blob([await response.blob()], { type: 'application/pdf' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = 'SkillBridge_AI_Resume.pdf';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    }, 1000);
+    showToast('Resume PDF downloaded!', 'success');
+  } catch (err) {
+    showToast(err.message || 'Unable to download PDF.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i> Download PDF';
+  }
+}
+</script>
+{% endblock %}

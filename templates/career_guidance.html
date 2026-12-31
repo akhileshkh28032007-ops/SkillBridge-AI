@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}AI Career Guidance — SkillBridge AI{% endblock %}
+{% block page_title %}AI Career Guidance{% endblock %}
+{% block page_subtitle %}Discover high-fit career paths with salary context and actionable next steps{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="padding:26px;margin-bottom:24px;">
+  <form id="careerForm">
+    <div class="grid-2" style="gap:16px;">
+      <div class="form-group">
+        <label class="form-label" for="interests">Career Interests *</label>
+        <input class="form-control" id="interests" name="interests" value="{{ profile.interests if profile else '' }}" placeholder="e.g., Generative AI, Full-Stack Web, Cloud" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="education">Current Education *</label>
+        <input class="form-control" id="education" name="education" value="{{ profile.degree if profile else 'B.Tech Computer Science' }}" placeholder="e.g., B.Tech CSE 3rd Year" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="skills">Current Technical Skills *</label>
+        <input class="form-control" id="skills" name="skills" value="{{ profile.skills if profile else '' }}" placeholder="e.g., Python, Flask, HTML, CSS, JavaScript, SQL" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="location">Target Job Location / Market</label>
+        <input class="form-control" id="location" name="location" value="{{ profile.location if profile else 'India' }}" placeholder="e.g., India, United States, UK, Europe" />
+      </div>
+    </div>
+    <button type="submit" id="careerSubmitBtn" class="btn btn-primary">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Career Recommendations
+    </button>
+  </form>
+</div>
+
+<div id="careerResults" class="grid-3" style="margin-bottom:28px;"></div>
+
+{% if history %}
+  <h3 style="font-size:1.1rem;margin-bottom:14px;color:var(--text-secondary);">Saved Career Recommendations</h3>
+  {% for item in history %}
+    <div class="glass-card" style="padding:20px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <span class="badge badge-cyan"><i class="fa-solid fa-location-dot"></i> {{ item.location }}</span>
+        <span style="font-size:0.8rem;color:var(--text-muted);">{{ item.created_at }}</span>
+      </div>
+      <div class="grid-3">
+        {% for rec in item.recommendations %}
+          <div style="padding:16px;border-radius:12px;background:rgba(6,11,28,0.55);border:1px solid var(--border-glass);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:0.98rem;">{{ rec.title }}</strong>
+              <span class="badge badge-emerald">{{ rec.match_score }}% Match</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:10px;">{{ rec.description }}</p>
+            <div style="font-size:0.82rem;color:#67e8f9;font-weight:600;margin-bottom:8px;">{{ rec.salary_range }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              {% for sk in rec.required_skills %}
+                <span class="badge" style="font-size:0.72rem;">{{ sk }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('careerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('careerSubmitBtn');
+  const container = document.getElementById('careerResults');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analyzing Profile...';
+
+  try {
+    const payload = {
+      interests: document.getElementById('interests').value,
+      education: document.getElementById('education').value,
+      skills: document.getElementById('skills').value,
+      location: document.getElementById('location').value
+    };
+    const res = await apiFetch('/api/career-guidance', payload);
+    container.innerHTML = res.recommendations.map(rec => `
+      <div class="glass-card hover-lift" style="padding:22px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <h3 style="font-size:1.08rem;">${escapeHtml(rec.title)}</h3>
+          <span class="badge badge-emerald">${rec.match_score}% Match</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">${escapeHtml(rec.description)}</p>
+        <div style="padding:10px 12px;border-radius:10px;background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.28);font-size:0.84rem;color:#67e8f9;font-weight:600;">
+          <i class="fa-solid fa-sack-dollar"></i> ${escapeHtml(rec.salary_range)}
+        </div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;font-weight:600;">REQUIRED SKILLS</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${(rec.required_skills || []).map(s => `<span class="badge badge-purple">${escapeHtml(s)}</span>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;font-weight:600;">NEXT LEARNING STEPS</div>
+          <ul style="padding-left:18px;font-size:0.84rem;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">
+            ${(rec.learning_recommendations || []).map(l => `<li>${escapeHtml(l)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `).join('');
+    showToast('Career recommendations generated & saved!', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Career Recommendations';
+  }
+});
+</script>
+{% endblock %}

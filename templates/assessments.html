@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Skill Assessment — SkillBridge AI{% endblock %}
+{% block page_title %}Skill Assessment{% endblock %}
+{% block page_subtitle %}Benchmark your proficiency across Python, C, Java, HTML, CSS, and JavaScript{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="padding:24px;margin-bottom:24px;">
+  <h3 style="font-size:1.05rem;margin-bottom:14px;">Choose a Skill Quiz (10 Questions Each)</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+    {% for skill in skills %}
+      <button class="btn btn-secondary quiz-select-btn" data-skill="{{ skill }}" onclick="startQuiz('{{ skill }}')">
+        <i class="fa-solid fa-terminal"></i> {{ skill }}
+      </button>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Active Quiz Area -->
+<div id="quizContainer" class="glass-card" style="padding:26px;margin-bottom:24px;display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+    <h3 id="quizTitle" style="font-size:1.2rem;"></h3>
+    <span class="badge badge-cyan" id="quizCountBadge">10 Questions</span>
+  </div>
+  <form id="quizForm">
+    <div id="quizQuestions"></div>
+    <button type="submit" id="submitQuizBtn" class="btn btn-primary" style="margin-top:12px;">
+      <i class="fa-solid fa-check-double"></i> Submit Assessment
+    </button>
+  </form>
+</div>
+
+<!-- Quiz Results Area -->
+<div id="quizResultBox" class="glass-card" style="padding:26px;margin-bottom:24px;display:none;"></div>
+
+<!-- Assessment History -->
+<div class="glass-card" style="padding:24px;">
+  <h3 style="font-size:1.05rem;margin-bottom:14px;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--cyan);margin-right:8px;"></i>Assessment History</h3>
+  {% if history %}
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border-glass);text-align:left;color:var(--text-secondary);">
+            <th style="padding:10px;">Skill</th>
+            <th style="padding:10px;">Score</th>
+            <th style="padding:10px;">Percentage</th>
+            <th style="padding:10px;">Level</th>
+            <th style="padding:10px;">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history %}
+            <tr style="border-bottom:1px solid rgba(148,163,184,0.08);">
+              <td style="padding:10px;font-weight:700;">{{ row.skill_name }}</td>
+              <td style="padding:10px;">{{ row.score }} / {{ row.total_questions }}</td>
+              <td style="padding:10px;">{{ row.percentage }}%</td>
+              <td style="padding:10px;">
+                <span class="badge {% if row.skill_level == 'Advanced' %}badge-emerald{% elif row.skill_level == 'Intermediate' %}badge-cyan{% else %}badge-amber{% endif %}">
+                  {{ row.skill_level }}
+                </span>
+              </td>
+              <td style="padding:10px;color:var(--text-muted);">{{ row.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--text-secondary);">No assessments completed yet. Select a language above to begin!</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentSkill = null;
+
+async function startQuiz(skill) {
+  currentSkill = skill;
+  document.getElementById('quizResultBox').style.display = 'none';
+  const container = document.getElementById('quizContainer');
+  const qDiv = document.getElementById('quizQuestions');
+  document.getElementById('quizTitle').textContent = `${skill} Skill Assessment`;
+  qDiv.innerHTML = '<div style="padding:20px;"><span class="spinner"></span> Loading questions...</div>';
+  container.style.display = 'block';
+
+  try {
+    const res = await fetch(`/api/assessments/${encodeURIComponent(skill)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load quiz');
+
+    qDiv.innerHTML = data.questions.map((q, idx) => `
+      <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-glass);">
+        <div style="font-weight:600;margin-bottom:10px;">Q${idx + 1}. ${escapeHtml(q.question)}</div>
+        ${q.options.map((opt, optIdx) => `
+          <label class="quiz-option">
+            <input type="radio" name="q_${q.id}" value="${optIdx}" required />
+            <span>${escapeHtml(opt)}</span>
+          </label>
+        `).join('')}
+      </div>
+    `).join('');
+    container.scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+document.getElementById('quizForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentSkill) return;
+  const formData = new FormData(e.target);
+  const answers = {};
+  for (const [key, val] of formData.entries()) {
+    answers[key.replace('q_', '')] = parseInt(val, 10);
+  }
+
+  const btn = document.getElementById('submitQuizBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Grading...';
+
+  try {
+    const res = await apiFetch('/api/assessments/submit', { skill: currentSkill, answers });
+    const box = document.getElementById('quizResultBox');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div>
+          <h3 style="font-size:1.3rem;">${escapeHtml(res.skill)} Result: ${res.score}/${res.total} (${res.percentage}%)</h3>
+          <p style="color:var(--text-secondary);">Identified Skill Level: <strong style="color:#67e8f9;">${escapeHtml(res.skill_level)}</strong></p>
+        </div>
+        <a href="/assessments" class="btn btn-outline btn-sm">Refresh History</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${res.review.map((r, i) => `
+          <div style="padding:12px 14px;border-radius:10px;background:rgba(6,11,28,0.6);border-left:4px solid ${r.is_correct ? 'var(--emerald)' : 'var(--rose)'};">
+            <div style="font-weight:600;font-size:0.9rem;">Q${i + 1}: ${escapeHtml(r.question)}</div>
+            <div style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">${escapeHtml(r.explanation)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    const badge = document.getElementById('topbarReadiness');
+    if (badge) badge.textContent = `${res.readiness_score}%`;
+    showToast(`Scored ${res.percentage}% (${res.skill_level}) in ${res.skill}!`, 'success');
+    box.scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Submit Assessment';
+  }
+});
+</script>
+{% endblock %}

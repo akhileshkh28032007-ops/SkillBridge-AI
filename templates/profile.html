@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Profile — SkillBridge AI{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block page_subtitle %}Manage your academic details, skills, and target career role{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="padding:28px;max-width:780px;">
+  <form method="POST" action="{{ url_for('auth.profile') }}">
+    <div class="grid-2" style="gap:14px;">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-control" name="full_name" value="{{ student.full_name }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email (Read-only)</label>
+        <input class="form-control" value="{{ student.email }}" disabled />
+      </div>
+      <div class="form-group">
+        <label class="form-label">University / College</label>
+        <input class="form-control" name="university" value="{{ profile.university if profile else '' }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Degree / Major</label>
+        <input class="form-control" name="degree" value="{{ profile.degree if profile else '' }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Graduation Year</label>
+        <input class="form-control" name="graduation_year" value="{{ profile.graduation_year if profile else '' }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-control" name="location" value="{{ profile.location if profile else '' }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Target Career Role</label>
+      <input class="form-control" name="target_role" value="{{ profile.target_role if profile else '' }}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Technical Skills</label>
+      <input class="form-control" name="skills" value="{{ profile.skills if profile else '' }}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Career Interests</label>
+      <input class="form-control" name="interests" value="{{ profile.interests if profile else '' }}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Short Bio</label>
+      <textarea class="form-control" name="bio" rows="3">{{ profile.bio if profile else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+    </button>
+  </form>
+</div>
+{% endblock %}

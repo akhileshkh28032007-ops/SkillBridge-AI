@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Register — SkillBridge AI{% endblock %}
+
+{% block public_content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;">
+  <div class="glass-card" style="width:100%;max-width:640px;padding:36px;">
+    <div style="text-align:center;margin-bottom:26px;">
+      <a href="{{ url_for('main.landing') }}" class="brand" style="justify-content:center;margin-bottom:10px;">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SkillBridge AI" />
+        <span>SkillBridge <span class="gradient-text">AI</span></span>
+      </a>
+      <h2 style="font-size:1.55rem;font-weight:800;">Create Your Student Account</h2>
+      <p style="color:var(--text-secondary);font-size:0.9rem;">Empowering Students for Tomorrow — personalize your AI career workspace</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="grid-2" style="gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name *</label>
+          <input class="form-control" type="text" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" placeholder="Aarav Sharma" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address *</label>
+          <input class="form-control" type="email" id="email" name="email" value="{{ form.get('email', '') }}" placeholder="aarav@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password (min 6 chars) *</label>
+          <input class="form-control" type="password" id="password" name="password" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password *</label>
+          <input class="form-control" type="password" id="confirm_password" name="confirm_password" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="university">University / College</label>
+          <input class="form-control" type="text" id="university" name="university" value="{{ form.get('university', '') }}" placeholder="NIT / State University" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="degree">Degree / Major</label>
+          <input class="form-control" type="text" id="degree" name="degree" value="{{ form.get('degree', 'B.Tech Computer Science') }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="location">Location</label>
+          <input class="form-control" type="text" id="location" name="location" value="{{ form.get('location', 'India') }}" placeholder="Bengaluru, India" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="target_role">Target Career Role</label>
+          <input class="form-control" type="text" id="target_role" name="target_role" value="{{ form.get('target_role', 'Full-Stack Software Engineer') }}" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="skills">Current Skills (comma separated)</label>
+        <input class="form-control" type="text" id="skills" name="skills" value="{{ form.get('skills', 'Python, HTML, CSS, JavaScript') }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="interests">Career Interests</label>
+        <input class="form-control" type="text" id="interests" name="interests" value="{{ form.get('interests', 'Artificial Intelligence, Web Development') }}" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">
+        <i class="fa-solid fa-user-plus"></i> Create Account &amp; Launch Dashboard
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:18px;font-size:0.88rem;color:var(--text-secondary);">
+      Already registered? <a href="{{ url_for('auth.login') }}" style="color:var(--cyan);font-weight:600;">Sign in here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

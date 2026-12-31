@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Login — SkillBridge AI{% endblock %}
+
+{% block public_content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div class="glass-card" style="width:100%;max-width:440px;padding:36px;">
+    <div style="text-align:center;margin-bottom:26px;">
+      <a href="{{ url_for('main.landing') }}" class="brand" style="justify-content:center;margin-bottom:10px;">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SkillBridge AI" />
+        <span>SkillBridge <span class="gradient-text">AI</span></span>
+      </a>
+      <h2 style="font-size:1.5rem;font-weight:800;">Welcome Back</h2>
+      <p style="color:var(--text-secondary);font-size:0.9rem;">Sign in to continue your career journey</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label class="form-label" for="email">Student Email</label>
+        <input class="form-control" type="email" id="email" name="email" placeholder="you@university.edu" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+
+    <div style="margin-top:20px;padding:14px;border-radius:12px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.24);font-size:0.84rem;">
+      <div style="font-weight:700;color:#67e8f9;margin-bottom:4px;"><i class="fa-solid fa-flask"></i> Quick Demo Account</div>
+      <div style="color:#cbd5e1;">Email: <code class="mono">demo@skillbridge.ai</code> &bull; Pass: <code class="mono">Demo@1234</code></div>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;width:100%;" onclick="fillDemoLogin()">
+        Auto-Fill Demo Credentials
+      </button>
+    </div>
+
+    <p style="text-align:center;margin-top:20px;font-size:0.88rem;color:var(--text-secondary);">
+      New to SkillBridge AI? <a href="{{ url_for('auth.register') }}" style="color:var(--cyan);font-weight:600;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillDemoLogin() {
+  document.getElementById('email').value = 'demo@skillbridge.ai';
+  document.getElementById('password').value = 'Demo@1234';
+}
+</script>
+{% endblock %}

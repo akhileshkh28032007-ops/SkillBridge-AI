@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}SkillBridge AI — Empowering Students for Tomorrow{% endblock %}
+
+{% block public_content %}
+<canvas id="heroParticles" class="hero-canvas"></canvas>
+
+<header class="public-nav">
+  <div class="nav-inner">
+    <a href="{{ url_for('main.landing') }}" class="brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SkillBridge AI" />
+      <span>SkillBridge <span class="gradient-text">AI</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center;">
+      {% if current_student %}
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-gauge-high"></i> Go to Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<section class="hero-section">
+  <div class="hero-pill">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    AI-Powered Student Career Development Platform
+  </div>
+  <h1 class="hero-title">
+    Bridge the Gap Between <span class="gradient-text">Campus &amp; Career</span>
+  </h1>
+  <p class="hero-subtitle">
+    <strong>SkillBridge AI</strong> — <em>Empowering Students for Tomorrow.</em> Discover tailored career paths,
+    benchmark coding skills, follow personalized roadmaps, build hackathon projects, export ATS resumes, and ace interviews.
+  </p>
+  <div class="hero-actions">
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="padding:13px 28px;font-size:1rem;">
+      <i class="fa-solid fa-rocket"></i> Get Started Free
+    </a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline" style="padding:13px 26px;font-size:1rem;">
+      <i class="fa-solid fa-right-to-bracket"></i> Student Login
+    </a>
+  </div>
+
+  <!-- Platform Preview Metrics -->
+  <div class="grid-3" style="text-align:left;">
+    <div class="glass-card hover-lift" style="padding:22px;">
+      <div class="badge badge-purple" style="margin-bottom:10px;">6 Core Languages</div>
+      <h3 style="font-size:1.15rem;margin-bottom:4px;">Interactive Skill Assessments</h3>
+      <p style="color:var(--text-secondary);font-size:0.88rem;">Instant scoring &amp; level detection across Python, C, Java, HTML, CSS, and JavaScript.</p>
+    </div>
+    <div class="glass-card hover-lift" style="padding:22px;">
+      <div class="badge badge-cyan" style="margin-bottom:10px;">Gemini Powered</div>
+      <h3 style="font-size:1.15rem;margin-bottom:4px;">24/7 AI Career Mentor</h3>
+      <p style="color:var(--text-secondary);font-size:0.88rem;">Context-aware guidance, project roadmaps, and mock interview feedback.</p>
+    </div>
+    <div class="glass-card hover-lift" style="padding:22px;">
+      <div class="badge badge-emerald" style="margin-bottom:10px;">Instant PDF Export</div>
+      <h3 style="font-size:1.15rem;margin-bottom:4px;">ATS-Ready Resume Builder</h3>
+      <p style="color:var(--text-secondary);font-size:0.88rem;">Live preview and one-click PDF download tailored for tech internships &amp; placements.</p>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section-container">
+  <div class="section-header">
+    <h2>Everything You Need to <span class="gradient-text">Launch Your Tech Career</span></h2>
+    <p>Eight integrated modules working together from your first quiz to your final job offer.</p>
+  </div>
+  <div class="grid-3">
+    <div class="glass-card hover-lift feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-compass"></i></div>
+      <h3>AI Career Guidance</h3>
+      <p>Matches your interests, degree, and skills to high-growth roles with localized salary benchmarks.</p>
+    </div>
+    <div class="glass-card hover-lift feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-code"></i></div>
+      <h3>Skill Assessment</h3>
+      <p>Timed-feel MCQ quizzes in Python, C, Java, HTML, CSS, and JavaScript with instant explanations.</p>
+    </div>
+    <div class="glass-card hover-lift feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-route"></i></div>
+      <h3>Personalized Roadmaps</h3>
+      <p>Beginner to Advanced tracks with daily goals, weekly milestones, and live progress tracking.</p>
+    </div>
+    <div class="glass-card hover-lift feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-rocket"></i></div>
+      <h3>AI Project Generator</h3>
+      <p>Generate capstone and hackathon project blueprints with tech stacks and step-by-step plans.</p>
+    </div>
+    <div class="glass-card hover-lift feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-file-pdf"></i></div>
+      <h3>AI Resume Builder</h3>
+      <p>Structure your education, projects, and certifications with live preview and clean PDF export.</p>
+    </div>
+    <div class="glass-card hover-lift feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+      <h3>Interview Preparation</h3>
+      <p>Technical, HR, MCQ practice, and AI Mock Interviews with actionable scoring and feedback.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section-container">
+  <div class="section-header">
+    <h2>How <span class="gradient-text">SkillBridge AI</span> Works</h2>
+    <p>Four simple steps from student profile to placement readiness.</p>
+  </div>
+  <div class="grid-2">
+    <div class="glass-card hover-lift" style="padding:26px;display:flex;gap:16px;align-items:flex-start;">
+      <span class="badge badge-purple mono" style="font-size:0.9rem;">01</span>
+      <div>
+        <h3 style="margin-bottom:6px;">Create Your Student Profile</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Sign up with your degree, skills, and target role. Your personalized dashboard initializes immediately.</p>
+      </div>
+    </div>
+    <div class="glass-card hover-lift" style="padding:26px;display:flex;gap:16px;align-items:flex-start;">
+      <span class="badge badge-cyan mono" style="font-size:0.9rem;">02</span>
+      <div>
+        <h3 style="margin-bottom:6px;">Benchmark &amp; Discover Paths</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Take skill assessments and run AI Career Guidance to uncover your ideal roles and skill gaps.</p>
+      </div>
+    </div>
+    <div class="glass-card hover-lift" style="padding:26px;display:flex;gap:16px;align-items:flex-start;">
+      <span class="badge badge-emerald mono" style="font-size:0.9rem;">03</span>
+      <div>
+        <h3 style="margin-bottom:6px;">Follow Roadmaps &amp; Ship Projects</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Check off weekly learning tasks and build AI-generated portfolio &amp; hackathon projects.</p>
+      </div>
+    </div>
+    <div class="glass-card hover-lift" style="padding:26px;display:flex;gap:16px;align-items:flex-start;">
+      <span class="badge badge-amber mono" style="font-size:0.9rem;">04</span>
+      <div>
+        <h3 style="margin-bottom:6px;">Export Resume &amp; Ace Interviews</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Download your PDF resume and practice mock interviews while tracking your Career Readiness Score.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials" class="section-container">
+  <div class="section-header">
+    <h2>Trusted by <span class="gradient-text">Ambitious Students</span></h2>
+    <p>Real stories from learners building their careers with SkillBridge AI.</p>
+  </div>
+  <div class="grid-3">
+    <div class="glass-card hover-lift" style="padding:26px;">
+      <p style="color:#cbd5e1;font-size:0.93rem;margin-bottom:16px;">"The Python &amp; JS assessments pinpointed my weak spots, and the AI Project Generator gave me the exact hackathon idea that won 1st place on campus."</p>
+      <div style="font-weight:700;">Ananya Verma</div>
+      <div style="font-size:0.8rem;color:var(--text-secondary);">B.Tech CSE, Class of 2026</div>
+    </div>
+    <div class="glass-card hover-lift" style="padding:26px;">
+      <p style="color:#cbd5e1;font-size:0.93rem;margin-bottom:16px;">"Mock interview feedback helped me structure my answers using STAR. Going from a 48% readiness score to 86% gave me huge confidence."</p>
+      <div style="font-weight:700;">Rohan Kulkarni</div>
+      <div style="font-size:0.8rem;color:var(--text-secondary);">Software Intern, FinTech</div>
+    </div>
+    <div class="glass-card hover-lift" style="padding:26px;">
+      <p style="color:#cbd5e1;font-size:0.93rem;margin-bottom:16px;">"Having my roadmap, projects, and PDF resume builder in one sleek dark-mode workspace saved me hours every week."</p>
+      <div style="font-weight:700;">Meera Nair</div>
+      <div style="font-size:0.8rem;color:var(--text-secondary);">M.S. Computer Science</div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="section-container">
+  <div class="section-header">
+    <h2>Simple, <span class="gradient-text">Student-First Pricing</span></h2>
+    <p>Start free today and upgrade when you're ready for unlimited AI mentorship.</p>
+  </div>
+  <div class="grid-3">
+    <div class="glass-card hover-lift" style="padding:30px;">
+      <div class="badge" style="margin-bottom:12px;">Free Forever</div>
+      <h3>Starter</h3>
+      <div style="font-size:2.2rem;font-weight:800;margin:10px 0;">$0<span style="font-size:0.9rem;color:var(--text-secondary);font-weight:500;"> / month</span></div>
+      <ul style="list-style:none;color:var(--text-secondary);font-size:0.9rem;display:flex;flex-direction:column;gap:8px;margin:18px 0 24px;">
+        <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> All 6 Skill Assessments</li>
+        <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Learning Roadmap Tracker</li>
+        <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> ATS Resume Builder &amp; PDF</li>
+      </ul>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-secondary" style="width:100%;">Start Free</a>
+    </div>
+
+    <div class="glass-card hover-lift" style="padding:30px;border-color:var(--border-glow);background:linear-gradient(160deg, rgba(139,92,246,0.16), rgba(15,23,52,0.8));">
+      <div class="badge badge-cyan" style="margin-bottom:12px;">Most Popular</div>
+      <h3>Pro Student</h3>
+      <div style="font-size:2.2rem;font-weight:800;margin:10px 0;">$9<span style="font-size:0.9rem;color:var(--text-secondary);font-weight:500;"> / month</span></div>
+      <ul style="list-style:none;color:#cbd5e1;font-size:0.9rem;display:flex;flex-direction:column;gap:8px;margin:18px 0 24px;">
+        <li><i class="fa-solid fa-check" style="color:var(--cyan);"></i> Unlimited Gemini AI Career Guidance</li>
+        <li><i class="fa-solid fa-check" style="color:var(--cyan);"></i> Unlimited AI Project Blueprints</li>
+        <li><i class="fa-solid fa-check" style="color:var(--cyan);"></i> AI Mock Interview Scoring &amp; Chat</li>
+      </ul>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="width:100%;">Get Started</a>
+    </div>
+
+    <div class="glass-card hover-lift" style="padding:30px;">
+      <div class="badge badge-purple" style="margin-bottom:12px;">Universities</div>
+      <h3>Campus Cohort</h3>
+      <div style="font-size:2.2rem;font-weight:800;margin:10px 0;">Custom</div>
+      <ul style="list-style:none;color:var(--text-secondary);font-size:0.9rem;display:flex;flex-direction:column;gap:8px;margin:18px 0 24px;">
+        <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Placement Cell Analytics</li>
+        <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Hackathon Cohort Support</li>
+        <li><i class="fa-solid fa-check" style="color:var(--emerald);"></i> Dedicated Onboarding</li>
+      </ul>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-outline" style="width:100%;">Create Demo Account</a>
+    </div>
+  </div>
+</section>
+
+<footer style="border-top:1px solid var(--border-glass);padding:32px 24px;text-align:center;color:var(--text-secondary);font-size:0.88rem;">
+  <strong>SkillBridge AI</strong> — Empowering Students for Tomorrow. &copy; 2026 All rights reserved.
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Subtle animated particle network on Landing Page
+(function() {
+  const canvas = document.getElementById('heroParticles');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, particles;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function init() {
+    resize();
+    particles = Array.from({ length: 42 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 2 + 1
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.fill();
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(139, 92, 246, ${0.18 * (1 - dist / 130)})`;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+})();
+</script>
+{% endblock %}

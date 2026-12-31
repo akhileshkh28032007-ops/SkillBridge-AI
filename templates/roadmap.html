@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Learning Roadmap — SkillBridge AI{% endblock %}
+{% block page_title %}Personalized Learning Roadmap{% endblock %}
+{% block page_subtitle %}Structured Beginner, Intermediate &amp; Advanced tracks with weekly progress tracking{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="padding:24px;margin-bottom:24px;">
+  <h3 style="font-size:1.05rem;margin-bottom:14px;">Generate a New AI Learning Roadmap</h3>
+  <form id="roadmapForm">
+    <div class="grid-3" style="gap:14px;">
+      <div class="form-group">
+        <label class="form-label" for="target_role">Target Role / Tech Stack *</label>
+        <input class="form-control" id="target_role" value="{{ profile.target_role if profile else 'Full-Stack AI Engineer' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="level">Difficulty Level</label>
+        <select class="form-control" id="level">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate" selected>Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="daily_goal">Daily Learning Goal</label>
+        <input class="form-control" id="daily_goal" value="2 hours/day" />
+      </div>
+    </div>
+    <button type="submit" id="roadmapBtn" class="btn btn-primary">
+      <i class="fa-solid fa-route"></i> Generate Personalized Roadmap
+    </button>
+  </form>
+</div>
+
+{% if roadmaps %}
+  {% for rm in roadmaps %}
+    <div class="glass-card" style="padding:24px;margin-bottom:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="font-size:1.2rem;">{{ rm.title }}</h3>
+          <div style="font-size:0.84rem;color:var(--text-secondary);">
+            Daily Goal: {{ rm.daily_goal }} &bull; Level: <span class="badge badge-purple">{{ rm.level }}</span>
+          </div>
+        </div>
+        <div style="min-width:180px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+            <span>Completion</span>
+            <strong id="rm-pct-{{ rm.id }}">{{ rm.progress_percent }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="rm-bar-{{ rm.id }}" style="width:{{ rm.progress_percent }}%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {% for w in rm.weeks %}
+          <div style="padding:18px;border-radius:12px;background:rgba(6,11,28,0.58);border:1px solid var(--border-glass);">
+            <div class="badge badge-cyan" style="margin-bottom:8px;">Week {{ w.week }}</div>
+            <h4 style="font-size:1rem;margin-bottom:6px;">{{ w.title }}</h4>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;"><i class="fa-solid fa-book-open"></i> {{ w.course }}</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              {% for t in w.tasks %}
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.86rem;cursor:pointer;">
+                  <input type="checkbox" {% if t.done %}checked{% endif %} onchange="toggleTask({{ rm.id }}, '{{ t.id }}')" style="margin-top:4px;accent-color:var(--cyan);" />
+                  <span>{{ t.title }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="glass-card" style="padding:28px;text-align:center;color:var(--text-secondary);">
+    No learning roadmaps yet. Use the form above to generate your first personalized roadmap!
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('roadmapForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('roadmapBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Building Roadmap...';
+  try {
+    await apiFetch('/api/roadmap/generate', {
+      target_role: document.getElementById('target_role').value,
+      level: document.getElementById('level').value,
+      daily_goal: document.getElementById('daily_goal').value
+    });
+    showToast('Learning roadmap generated!', 'success');
+    window.location.reload();
+  } catch (err) {
+    showToast(err.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-route"></i> Generate Personalized Roadmap';
+  }
+});
+
+async function toggleTask(roadmapId, taskId) {
+  try {
+    const res = await apiFetch('/api/roadmap/toggle-task', { roadmap_id: roadmapId, task_id: taskId });
+    const pctEl = document.getElementById(`rm-pct-${roadmapId}`);
+    const barEl = document.getElementById(`rm-bar-${roadmapId}`);
+    if (pctEl) pctEl.textContent = `${res.progress_percent}%`;
+    if (barEl) barEl.style.width = `${res.progress_percent}%`;
+    const badge = document.getElementById('topbarReadiness');
+    if (badge) badge.textContent = `${res.readiness_score}%`;
+    showToast(`Roadmap progress updated (${res.progress_percent}%)`, 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+</script>
+{% endblock %}

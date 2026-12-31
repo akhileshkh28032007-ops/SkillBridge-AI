@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SkillBridge AI{% endblock %}
+{% block page_title %}Welcome back, {{ student.full_name.split()[0] }}!{% endblock %}
+{% block page_subtitle %}Target Role: {{ profile.target_role if profile else 'Software Engineer' }} &bull; {{ profile.university if profile and profile.university else 'SkillBridge Scholar' }}{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="glass-card hover-lift kpi-card">
+    <div class="kpi-label"><span>Career Readiness</span><i class="fa-solid fa-bolt" style="color:var(--cyan);"></i></div>
+    <div class="kpi-value gradient-text">{{ profile.career_readiness_score if profile else 45 }}%</div>
+    <div class="progress-track" style="margin-top:10px;">
+      <div class="progress-fill" style="width:{{ profile.career_readiness_score if profile else 45 }}%;"></div>
+    </div>
+  </div>
+  <div class="glass-card hover-lift kpi-card">
+    <div class="kpi-label"><span>Assessments Taken</span><i class="fa-solid fa-code" style="color:var(--purple);"></i></div>
+    <div class="kpi-value">{{ total_assessments }}</div>
+    <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;">{{ assessments|length }} of 6 skills benchmarked</div>
+  </div>
+  <div class="glass-card hover-lift kpi-card">
+    <div class="kpi-label"><span>Completed Projects</span><i class="fa-solid fa-rocket" style="color:var(--emerald);"></i></div>
+    <div class="kpi-value">{{ completed_projects }}</div>
+    <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;">{{ total_projects }} total saved in portfolio</div>
+  </div>
+  <div class="glass-card hover-lift kpi-card">
+    <div class="kpi-label"><span>Roadmap Progress</span><i class="fa-solid fa-route" style="color:var(--amber);"></i></div>
+    <div class="kpi-value">{{ roadmap_progress }}%</div>
+    <div class="progress-track" style="margin-top:10px;">
+      <div class="progress-fill" style="width:{{ roadmap_progress }}%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="glass-card" style="padding:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div>
+        <h3 style="font-size:1.05rem;">Skill Proficiency Overview</h3>
+        <p style="font-size:0.8rem;color:var(--text-secondary);">Best assessment scores across core languages</p>
+      </div>
+      <a href="{{ url_for('main.assessments') }}" class="btn btn-outline btn-sm">Take Quiz</a>
+    </div>
+    <div style="height:260px;">
+      <canvas id="skillsRadarChart"></canvas>
+    </div>
+  </div>
+
+  <div class="glass-card" style="padding:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div>
+        <h3 style="font-size:1.05rem;">Weekly Learning Progress</h3>
+        <p style="font-size:0.8rem;color:var(--text-secondary);">Completion rate across your active roadmap</p>
+      </div>
+      <a href="{{ url_for('main.roadmap') }}" class="btn btn-outline btn-sm">View Roadmap</a>
+    </div>
+    <div style="height:260px;">
+      <canvas id="weeklyBarChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recommended Tasks & Recent Activity -->
+<div class="grid-2">
+  <div class="glass-card" style="padding:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-size:1.05rem;"><i class="fa-solid fa-list-check" style="color:var(--cyan);margin-right:8px;"></i>Recommended Learning Tasks</h3>
+      <a href="{{ url_for('main.roadmap') }}" style="font-size:0.82rem;color:var(--cyan);">Open Tracker &rarr;</a>
+    </div>
+    {% if recommended_tasks %}
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for task in recommended_tasks %}
+          <div style="padding:12px 14px;border-radius:11px;background:rgba(6,11,28,0.55);border:1px solid var(--border-glass);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span style="font-size:0.9rem;">{{ task.title }}</span>
+            <span class="badge badge-purple">Week {{ task.week }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--text-secondary);font-size:0.9rem;">All current roadmap tasks complete! Generate a new roadmap or take an interview practice session.</p>
+      <a href="{{ url_for('main.roadmap') }}" class="btn btn-primary btn-sm" style="margin-top:12px;">Create New Roadmap</a>
+    {% endif %}
+  </div>
+
+  <div class="glass-card" style="padding:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-size:1.05rem;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--purple);margin-right:8px;"></i>Recent Activity</h3>
+      <span class="badge">{{ interview_count }} Interviews</span>
+    </div>
+    {% if activities %}
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for act in activities %}
+          <div style="padding:11px 14px;border-radius:11px;background:rgba(6,11,28,0.55);border:1px solid var(--border-glass);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span style="font-size:0.87rem;">{{ act.description }}</span>
+            <span class="badge badge-cyan" style="text-transform:capitalize;">{{ act.activity_type }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--text-secondary);font-size:0.9rem;">Start taking assessments or generating projects to see your activity feed here.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

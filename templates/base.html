@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SkillBridge AI — Empowering Students for Tomorrow{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <!-- Flash Alerts -->
+  <div class="flash-container" id="flashContainer">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-alert flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1rem;">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% block layout %}
+    {% if current_student and request.endpoint != 'main.landing' %}
+      <div class="app-shell">
+        <aside class="sidebar" id="appSidebar">
+          <div class="sidebar-brand">
+            <a href="{{ url_for('main.landing') }}" class="brand">
+              <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SkillBridge AI" />
+              <span>SkillBridge <span class="gradient-text">AI</span></span>
+            </a>
+          </div>
+
+          <nav class="sidebar-nav">
+            <a href="{{ url_for('main.dashboard') }}" class="sidebar-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+              <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{{ url_for('main.career_guidance') }}" class="sidebar-link {% if request.endpoint == 'main.career_guidance' %}active{% endif %}">
+              <i class="fa-solid fa-compass"></i> AI Career Guidance
+            </a>
+            <a href="{{ url_for('main.assessments') }}" class="sidebar-link {% if request.endpoint == 'main.assessments' %}active{% endif %}">
+              <i class="fa-solid fa-code"></i> Skill Assessment
+            </a>
+            <a href="{{ url_for('main.roadmap') }}" class="sidebar-link {% if request.endpoint == 'main.roadmap' %}active{% endif %}">
+              <i class="fa-solid fa-route"></i> Learning Roadmap
+            </a>
+            <a href="{{ url_for('main.projects') }}" class="sidebar-link {% if request.endpoint == 'main.projects' %}active{% endif %}">
+              <i class="fa-solid fa-rocket"></i> Project Generator
+            </a>
+            <a href="{{ url_for('main.resume') }}" class="sidebar-link {% if request.endpoint == 'main.resume' %}active{% endif %}">
+              <i class="fa-solid fa-file-pdf"></i> Resume Builder
+            </a>
+            <a href="{{ url_for('main.interviews') }}" class="sidebar-link {% if request.endpoint == 'main.interviews' %}active{% endif %}">
+              <i class="fa-solid fa-microphone-lines"></i> Interview Prep
+            </a>
+            <a href="{{ url_for('auth.profile') }}" class="sidebar-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
+              <i class="fa-solid fa-user-gear"></i> My Profile
+            </a>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div style="padding:10px 12px;border-radius:10px;background:rgba(148,163,184,0.07);">
+              <div style="font-size:0.86rem;font-weight:700;">{{ current_student.full_name }}</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;">{{ current_student.email }}</div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="color:#fda4af;">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <div class="topbar">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">
+                <i class="fa-solid fa-bars"></i> Menu
+              </button>
+              <div>
+                <h1 style="font-size:1.45rem;font-weight:800;">{% block page_title %}Dashboard{% endblock %}</h1>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">{% block page_subtitle %}Empowering Students for Tomorrow.{% endblock %}</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              {% if current_profile %}
+                <span class="badge badge-cyan"><i class="fa-solid fa-bolt"></i> Readiness: <strong id="topbarReadiness">{{ current_profile.career_readiness_score }}%</strong></span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+
+      <!-- Floating AI Personal Assistant -->
+      <button class="chatbot-fab" id="chatbotFab" title="Ask SkillBridge AI Assistant" aria-label="Open AI Assistant">
+        <i class="fa-solid fa-robot"></i>
+      </button>
+      <div class="glass-card chatbot-panel" id="chatbotPanel">
+        <div class="chatbot-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-sparkles" style="color:#67e8f9;"></i>
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;">SkillBridge AI Mentor</div>
+              <div style="font-size:0.72rem;color:#cbd5e1;">Personalized Career & Learning Assistant</div>
+            </div>
+          </div>
+          <button id="chatbotClose" style="background:none;border:none;color:#e2e8f0;font-size:1.2rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+          <div class="chat-msg assistant">Hi {{ current_student.full_name.split()[0] }}! Ask me anything about careers, coding roadmaps, resumes, or interview prep.</div>
+        </div>
+        <form class="chatbot-input-row" id="chatbotForm">
+          <input type="text" id="chatbotInput" class="form-control" placeholder="Ask your AI mentor..." required />
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+    {% else %}
+      {% block public_content %}{% endblock %}
+    {% endif %}
+  {% endblock %}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% if current_student %}
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

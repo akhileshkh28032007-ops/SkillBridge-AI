@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}AI Project Generator — SkillBridge AI{% endblock %}
+{% block page_title %}AI Project Generator{% endblock %}
+{% block page_subtitle %}Generate portfolio &amp; hackathon blueprints with tech stacks and implementation roadmaps{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="padding:24px;margin-bottom:24px;">
+  <form id="projectGenForm">
+    <div class="grid-3" style="gap:14px;">
+      <div class="form-group">
+        <label class="form-label" for="projSkills">Selected Skills *</label>
+        <input class="form-control" id="projSkills" value="{{ profile.skills if profile else 'Python, Flask, JavaScript, SQLite' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="projDifficulty">Difficulty</label>
+        <select class="form-control" id="projDifficulty">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate" selected>Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="projCategory">Domain / Category</label>
+        <select class="form-control" id="projCategory">
+          <option value="Web & AI">Web &amp; AI</option>
+          <option value="EdTech">EdTech</option>
+          <option value="FinTech">FinTech</option>
+          <option value="HealthTech">HealthTech</option>
+          <option value="Developer Tools">Developer Tools</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;cursor:pointer;">
+        <input type="checkbox" id="projHackathon" style="accent-color:var(--cyan);" />
+        <span>Optimize as <strong>Hackathon Project</strong> (24–48h MVP)</span>
+      </label>
+      <button type="submit" id="projGenBtn" class="btn btn-primary">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Project Ideas
+      </button>
+    </div>
+  </form>
+</div>
+
+<div id="generatedProjects" class="grid-2" style="margin-bottom:28px;"></div>
+
+<h3 style="font-size:1.15rem;margin-bottom:14px;">Your Saved &amp; Completed Projects ({{ saved_projects|length }})</h3>
+<div class="grid-2">
+  {% for p in saved_projects %}
+    <div class="glass-card hover-lift" style="padding:22px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <h4 style="font-size:1.05rem;">{{ p.title }}</h4>
+          <div style="font-size:0.8rem;color:var(--text-secondary);">{{ p.category }} &bull; {{ p.difficulty }}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          {% if p.is_hackathon %}<span class="badge badge-amber">Hackathon</span>{% endif %}
+          <span class="badge {% if p.status == 'completed' %}badge-emerald{% elif p.status == 'in_progress' %}badge-cyan{% else %}badge-purple{% endif %}" id="proj-status-badge-{{ p.id }}">
+            {{ p.status|replace('_', ' ')|title }}
+          </span>
+        </div>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text-secondary);">{{ p.description }}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        {% for tech in p.technologies %}
+          <span class="badge">{{ tech }}</span>
+        {% endfor %}
+      </div>
+      <div>
+        <div style="font-size:0.76rem;color:var(--text-muted);font-weight:700;margin-bottom:4px;">IMPLEMENTATION ROADMAP</div>
+        <ol style="padding-left:18px;font-size:0.83rem;color:#cbd5e1;">
+          {% for step in p.roadmap %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="updateProjectStatus({{ p.id }}, 'in_progress')">In Progress</button>
+        <button class="btn btn-outline btn-sm" onclick="updateProjectStatus({{ p.id }}, 'completed')">Mark Completed</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProject({{ p.id }})" style="margin-left:auto;"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let lastGenerated = [];
+
+document.getElementById('projectGenForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('projGenBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+  try {
+    const res = await apiFetch('/api/projects/generate', {
+      skills: document.getElementById('projSkills').value,
+      difficulty: document.getElementById('projDifficulty').value,
+      category: document.getElementById('projCategory').value,
+      hackathon: document.getElementById('projHackathon').checked
+    });
+    lastGenerated = res.projects || [];
+    const box = document.getElementById('generatedProjects');
+    box.innerHTML = lastGenerated.map((p, idx) => `
+      <div class="glass-card" style="padding:22px;border-color:var(--border-glow);display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <h4 style="font-size:1.08rem;">${escapeHtml(p.title)}</h4>
+          <span class="badge badge-cyan">${escapeHtml(p.difficulty)}</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">${escapeHtml(p.description)}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${(p.technologies || []).map(t => `<span class="badge badge-purple">${escapeHtml(t)}</span>`).join('')}
+        </div>
+        <ol style="padding-left:18px;font-size:0.84rem;color:#cbd5e1;">
+          ${(p.roadmap || []).map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+        </ol>
+        <button class="btn btn-primary btn-sm" onclick="saveGeneratedProject(${idx})">
+          <i class="fa-solid fa-bookmark"></i> Save to My Projects
+        </button>
+      </div>
+    `).join('');
+    showToast('Project blueprints generated!', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Project Ideas';
+  }
+});
+
+async function saveGeneratedProject(idx) {
+  const proj = lastGenerated[idx];
+  if (!proj) return;
+  try {
+    await apiFetch('/api/projects/save', proj);
+    showToast('Project saved! Reloading workspace...', 'success');
+    setTimeout(() => window.location.reload(), 600);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function updateProjectStatus(id, status) {
+  try {
+    const res = await apiFetch('/api/projects/status', { project_id: id, status });
+    const badge = document.getElementById(`proj-status-badge-${id}`);
+    if (badge) badge.textContent = status.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const topBadge = document.getElementById('topbarReadiness');
+    if (topBadge) topBadge.textContent = `${res.readiness_score}%`;
+    showToast(`Project marked as ${status.replace('_', ' ')}!`, 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function deleteProject(id) {
+  try {
+    await apiFetch('/api/projects/delete', { project_id: id });
+    window.location.reload();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+</script>
+{% endblock %}
